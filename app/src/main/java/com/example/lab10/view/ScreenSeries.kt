@@ -72,21 +72,28 @@ fun ContenidoSeriesListado(
                 ) {
                     Text(
                         text = "ID",
-                        fontSize = 18.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(0.15f)
                     )
 
                     Text(
                         text = "SERIE",
-                        fontSize = 18.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(0.55f)
+                        modifier = Modifier.weight(0.50f)
+                    )
+
+                    Text(
+                        text = "RATING",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(0.20f)
                     )
 
                     Text(
                         text = "ACCIÓN",
-                        fontSize = 18.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(0.30f)
                     )
@@ -102,14 +109,20 @@ fun ContenidoSeriesListado(
                 ) {
                     Text(
                         text = "${item.id}",
-                        fontSize = 18.sp,
+                        fontSize = 15.sp,
                         modifier = Modifier.weight(0.15f)
                     )
 
                     Text(
                         text = item.name,
-                        fontSize = 18.sp,
-                        modifier = Modifier.weight(0.55f)
+                        fontSize = 15.sp,
+                        modifier = Modifier.weight(0.50f)
+                    )
+
+                    Text(
+                        text = "${item.rating}",
+                        fontSize = 15.sp,
+                        modifier = Modifier.weight(0.20f)
                     )
 
                     IconButton(
@@ -222,11 +235,13 @@ fun ContenidoSerieEditar(
             onClick = {
                 scope.launch {
                     try {
+                        val ratingNumero = rating.toIntOrNull() ?: 0
+
                         val objSerie = SerieModel(
                             id = id,
                             name = name,
                             release_date = releaseDate,
-                            rating = rating.toInt(),
+                            rating = ratingNumero,
                             category = category
                         )
 

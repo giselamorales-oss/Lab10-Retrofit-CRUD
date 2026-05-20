@@ -4,17 +4,17 @@ import com.google.gson.annotations.SerializedName
 
 data class SerieModel(
     @SerializedName("id")
-    var id: Int,
+    var id: Int = 0,
 
     @SerializedName("name")
-    var name: String,
+    var name: String = "",
 
     @SerializedName("release_date")
-    var release_date: String,
+    var release_date: String = "",
 
     @SerializedName("rating")
-    var rating: Int,
+    var rating: Int = 0,
 
     @SerializedName("category")
-    var category: String
+    var category: String = ""
 )

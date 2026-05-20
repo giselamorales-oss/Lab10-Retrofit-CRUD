@@ -32,14 +32,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.lab10.data.ProductoApiService
 import com.example.lab10.data.SerieApiService
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 @Composable
 fun SeriesApp() {
-
-    // Para emulador Android usa 10.0.2.2
     val urlBase = "http://10.0.2.2:8000/"
 
     val retrofit = remember {
@@ -49,8 +48,12 @@ fun SeriesApp() {
             .build()
     }
 
-    val servicio = remember {
+    val servicioSerie = remember {
         retrofit.create(SerieApiService::class.java)
+    }
+
+    val servicioProducto = remember {
+        retrofit.create(ProductoApiService::class.java)
     }
 
     val navController = rememberNavController()
@@ -61,7 +64,12 @@ fun SeriesApp() {
         bottomBar = { BarraInferior(navController) },
         floatingActionButton = { BotonFAB(navController) },
         content = { paddingValues ->
-            Contenido(paddingValues, navController, servicio)
+            Contenido(
+                pv = paddingValues,
+                navController = navController,
+                servicioSerie = servicioSerie,
+                servicioProducto = servicioProducto
+            )
         }
     )
 }
@@ -71,12 +79,15 @@ fun BotonFAB(navController: NavHostController) {
     val cbeState by navController.currentBackStackEntryAsState()
     val rutaActual = cbeState?.destination?.route
 
-    if (rutaActual == "series") {
+    if (rutaActual == "series" || rutaActual == "productos") {
         FloatingActionButton(
             containerColor = Color.Magenta,
             contentColor = Color.White,
             onClick = {
-                navController.navigate("serieNuevo")
+                when (rutaActual) {
+                    "series" -> navController.navigate("serieNuevo")
+                    "productos" -> navController.navigate("productoNuevo")
+                }
             }
         ) {
             Icon(
@@ -93,7 +104,7 @@ fun BarraSuperior() {
     CenterAlignedTopAppBar(
         title = {
             Text(
-                text = "SERIES APP",
+                text = "LAB10 APP",
                 color = Color.White,
                 fontWeight = FontWeight.Bold
             )
@@ -137,6 +148,19 @@ fun BarraInferior(navController: NavHostController) {
                 navController.navigate("series")
             }
         )
+
+        NavigationBarItem(
+            icon = {
+                Icon(Icons.Outlined.Favorite, contentDescription = "Productos")
+            },
+            label = {
+                Text("Productos")
+            },
+            selected = rutaActual == "productos",
+            onClick = {
+                navController.navigate("productos")
+            }
+        )
     }
 }
 
@@ -144,7 +168,8 @@ fun BarraInferior(navController: NavHostController) {
 fun Contenido(
     pv: PaddingValues,
     navController: NavHostController,
-    servicio: SerieApiService
+    servicioSerie: SerieApiService,
+    servicioProducto: ProductoApiService
 ) {
     Box(
         modifier = Modifier
@@ -160,11 +185,11 @@ fun Contenido(
             }
 
             composable("series") {
-                ContenidoSeriesListado(navController, servicio)
+                ContenidoSeriesListado(navController, servicioSerie)
             }
 
             composable("serieNuevo") {
-                ContenidoSerieEditar(navController, servicio, 0)
+                ContenidoSerieEditar(navController, servicioSerie, 0)
             }
 
             composable(
@@ -176,9 +201,9 @@ fun Contenido(
                 )
             ) {
                 ContenidoSerieEditar(
-                    navController,
-                    servicio,
-                    it.arguments!!.getInt("id")
+                    navController = navController,
+                    servicio = servicioSerie,
+                    pid = it.arguments!!.getInt("id")
                 )
             }
 
@@ -191,9 +216,47 @@ fun Contenido(
                 )
             ) {
                 ContenidoSerieEliminar(
-                    navController,
-                    servicio,
-                    it.arguments!!.getInt("id")
+                    navController = navController,
+                    servicio = servicioSerie,
+                    id = it.arguments!!.getInt("id")
+                )
+            }
+
+            composable("productos") {
+                ContenidoProductosListado(navController, servicioProducto)
+            }
+
+            composable("productoNuevo") {
+                ContenidoProductoEditar(navController, servicioProducto, 0)
+            }
+
+            composable(
+                route = "productoVer/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                ContenidoProductoEditar(
+                    navController = navController,
+                    servicio = servicioProducto,
+                    pid = it.arguments!!.getInt("id")
+                )
+            }
+
+            composable(
+                route = "productoDel/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        type = NavType.IntType
+                    }
+                )
+            ) {
+                ContenidoProductoEliminar(
+                    navController = navController,
+                    servicio = servicioProducto,
+                    id = it.arguments!!.getInt("id")
                 )
             }
         }

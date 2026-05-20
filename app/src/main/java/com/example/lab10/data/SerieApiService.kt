@@ -11,22 +11,22 @@ import retrofit2.http.Path
 
 interface SerieApiService {
 
-    @GET("serie/")
+    @GET("producto/")
     suspend fun selectSeries(): ArrayList<SerieModel>
 
-    @GET("serie/{id}/")
+    @GET("producto/{id}/")
     suspend fun selectSerie(@Path("id") id: String): Response<SerieModel>
 
     @Headers("Content-Type: application/json")
-    @POST("serie/")
+    @POST("producto/")
     suspend fun insertSerie(@Body serie: SerieModel): Response<SerieModel>
 
-    @PUT("serie/{id}/")
+    @PUT("producto/{id}/")
     suspend fun updateSerie(
         @Path("id") id: String,
         @Body serie: SerieModel
     ): Response<SerieModel>
 
-    @DELETE("serie/{id}/")
+    @DELETE("producto/{id}/")
     suspend fun deleteSerie(@Path("id") id: String): Response<Unit>
 }
